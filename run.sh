@@ -1,58 +1,106 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-set -m
+set -euo pipefail
 
-# Function to perform cleanup
+TAILWIND_VERSION="v3.4.17"
+
 cleanup() {
     echo "Cleaning up..."
-    # Delete files here
     rm -f tailwindcss tailwindcss.exe
     echo "Cleanup complete."
 }
 
-# Trap the SIGINT (Ctrl+C) and SIGTERM signals to execute the cleanup function
 trap cleanup EXIT
 
-# Check if argument is provided
 if [ $# -ne 1 ]; then
-    echo "Usage: $0 [windows|linux|mac]"
+    echo "Usage: $0 [windows|linux|mac]" >&2
     exit 1
 fi
 
-# load environment variables
-set -a
-source .env
-set +a
+detect_arch() {
+    local machine
+    machine="$(uname -m)"
+    case "${machine}" in
+        x86_64|amd64)
+            echo "x64"
+            ;;
+        aarch64|arm64)
+            echo "arm64"
+            ;;
+        *)
+            echo "Unsupported architecture: ${machine}" >&2
+            exit 1
+            ;;
+    esac
+}
 
-# Check which argument was provided
+detect_goarch() {
+    local machine
+    machine="$(uname -m)"
+    case "${machine}" in
+        x86_64|amd64)
+            echo "amd64"
+            ;;
+        aarch64|arm64)
+            echo "arm64"
+            ;;
+        *)
+            echo "Unsupported architecture: ${machine}" >&2
+            exit 1
+            ;;
+    esac
+}
+
+if [ -f .env ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source .env
+    set +a
+else
+    echo "Warning: .env file not found; continuing with current environment." >&2
+fi
+
+run_air() {
+    local config="$1"
+    if command -v air >/dev/null 2>&1; then
+        air -c "${config}"
+    elif [ -x "${HOME}/go/bin/air" ]; then
+        "${HOME}/go/bin/air" -c "${config}"
+    else
+        echo "Error: 'air' binary not found in PATH or ~/go/bin/air" >&2
+        exit 1
+    fi
+}
+
 case "$1" in
     "windows")
-        curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-windows-x64.exe
-        chmod +x tailwindcss-windows-x64.exe
-        mv tailwindcss-windows-x64.exe tailwindcss.exe
-        # set GOOS=windows
-        # set GOARCH=amd64
-        # "C:\Program Files\go\bin\air.exe" -c .air.windows.conf
-        docker-compose up --build
+        curl -fsSL -o tailwindcss.exe \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-windows-x64.exe"
+        chmod +x tailwindcss.exe
+        docker compose up --build
         ;;
     "linux")
-        curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-linux-arm64
-        chmod +x tailwindcss-linux-arm64
-        mv tailwindcss-linux-arm64 tailwindcss
+        tw_arch="$(detect_arch)"
+        go_arch="$(detect_goarch)"
+        curl -fsSL -o tailwindcss \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-${tw_arch}"
+        chmod +x tailwindcss
         export GOOS=linux
-        export GOARCH=arm64
-        ~/go/bin/air -c .air.linux.conf
+        export GOARCH="${go_arch}"
+        run_air .air.linux.conf
         ;;
     "mac")
-        curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/latest/download/tailwindcss-macos-arm64
-        chmod +x tailwindcss-macos-arm64
-        mv tailwindcss-macos-arm64 tailwindcss
+        tw_arch="$(detect_arch)"
+        go_arch="$(detect_goarch)"
+        curl -fsSL -o tailwindcss \
+            "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-macos-${tw_arch}"
+        chmod +x tailwindcss
         export GOOS=darwin
-        export GOARCH=arm64
-        ~/go/bin/air -c .air.mac.conf
+        export GOARCH="${go_arch}"
+        run_air .air.mac.conf
         ;;
     *)
-        echo "Invalid argument. Usage: $0 [windows|linux|mac]"
+        echo "Invalid argument. Usage: $0 [windows|linux|mac]" >&2
         exit 1
         ;;
 esac

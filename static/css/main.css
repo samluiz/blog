@@ -1,51 +1,114 @@
+@font-face {
+  font-family: "post-no-bills-colombo";
+  src: url("../assets/fonts/Post-No-Bills-Colombo-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "scope-one";
+  src: url("../assets/fonts/Scope-One.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-      /* Hide scrollbar for Chrome, Safari and Opera */
-      .no-scrollbar::-webkit-scrollbar {
-          display: none;
-      }
-  
-      /* Hide scrollbar for IE, Edge and Firefox */
-      .no-scrollbar {
-          -ms-overflow-style: none;  /* IE and Edge */
-          scrollbar-width: none;  /* Firefox */
-      }
+@layer base {
+  html {
+    font-family: "scope-one", Georgia, ui-serif, serif;
+    font-weight: 400;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light dark;
+  }
 
-      .clip-circle {
-        max-width: 2.5rem;
-        max-height: 2.5rem;
-        object-fit: contain;
-        clip-path: circle(1rem at center);
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #171717;
+    color: #f4f4f2;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    ::selection {
+      background-color: #ecece9;
+      color: #141414;
     }
-    
-    @font-face {
-        font-family: post-no-bills-colombo;
-        src: url('../assets/fonts/Post-No-Bills-Colombo-Regular.woff2') format('woff2');
+
+    .prose :not(pre) > code {
+      background-color: #1c1c1a;
     }
-    
-    @font-face {
-        font-family: scope-one;
-        src: url('../assets/fonts/Scope-One.woff2') format('woff2');
+
+    .prose pre {
+      border-color: #2a2a28;
     }
-    
-    body, html {
-        font-family: 'scope-one', monospace;
-        font-weight: 400;
-        min-height: 100dvh;
-        margin: 0;
-        padding: 0;
-    }
-    
-    .blink {
-        animation: blinker 1s infinite;
-    }
-        
-    @keyframes blinker {
-        from { opacity: 1.0; }
-        50% { opacity: 0.2; }
-        to { opacity: 1.0; }
-    }
+  }
 }
+
+@layer utilities {
+  .avatar-circle {
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: cover;
+    border-radius: 9999px;
+  }
+
+  .blink {
+    animation: blinker 1.2s ease-in-out infinite;
+  }
+
+  @keyframes blinker {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+}
+
+/* Alpine cloak helper */
+[x-cloak] {
+  display: none !important;
+}
+
+/* Subtle dot colors for repository languages */
+.lang-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background-color: #5c5c57;
+}
+@media (prefers-color-scheme: dark) {
+  .lang-dot {
+    background-color: #9a9a93;
+  }
+}
+.lang-dot[data-lang="go"],
+.lang-dot[data-lang="Go"] { background-color: #00add8; }
+.lang-dot[data-lang="typescript"],
+.lang-dot[data-lang="TypeScript"] { background-color: #3178c6; }
+.lang-dot[data-lang="javascript"],
+.lang-dot[data-lang="JavaScript"] { background-color: #f1e05a; }
+.lang-dot[data-lang="python"],
+.lang-dot[data-lang="Python"] { background-color: #3572a5; }
+.lang-dot[data-lang="rust"],
+.lang-dot[data-lang="Rust"] { background-color: #dea584; }
+.lang-dot[data-lang="html"],
+.lang-dot[data-lang="HTML"] { background-color: #e34c26; }
+.lang-dot[data-lang="css"],
+.lang-dot[data-lang="CSS"] { background-color: #563d7c; }
+.lang-dot[data-lang="shell"],
+.lang-dot[data-lang="Shell"] { background-color: #89e051; }
+.lang-dot[data-lang="c"],
+.lang-dot[data-lang="C"] { background-color: #555555; }
+.lang-dot[data-lang="java"],
+.lang-dot[data-lang="Java"] { background-color: #b07219; }

@@ -1,17 +1,87 @@
 {{ template "header" . }}
-{{ if .Articles }}
-  <section class="flex flex-row justify-center items-start w-screen min-h-screen py-16 px-2">
-    <div class="grid place-items-center gap-4">
-      <h1 class="text-center font-bold text-xl md:text-2xl lg:text-3xl text-black dark:text-white">Articles</h1>
+<main id="main-content" class="flex-1">
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-20"
+    x-data="{
+      query: '',
+      total: 0,
+      visibleCount: 0,
+      init() {
+        const items = this.$refs.list ? this.$refs.list.querySelectorAll('[data-article-item]') : [];
+        this.total = items.length;
+        this.visibleCount = items.length;
+      },
+      matches(el) {
+        const q = this.query.trim().toLowerCase();
+        if (!q) return true;
+        const title = (el.dataset.title || '').toLowerCase();
+        const desc = (el.dataset.desc || '').toLowerCase();
+        const tags = (el.dataset.tags || '').toLowerCase();
+        return title.includes(q) || desc.includes(q) || tags.includes(q);
+      },
+      updateCount() {
+        if (!this.$refs.list) return;
+        const items = this.$refs.list.querySelectorAll('[data-article-item]');
+        let count = 0;
+        items.forEach(el => { if (this.matches(el)) count++; });
+        this.visibleCount = count;
+      }
+    }">
+    <header class="pb-8 border-b border-border-light dark:border-border-dark">
+      <h1 class="font-title text-4xl sm:text-5xl tracking-wide text-ink dark:text-paper leading-none">Articles</h1>
+      <p class="mt-3 text-base text-muted-light dark:text-muted-dark max-w-[60ch]">
+        Notes, guides, and thoughts on software engineering, architecture, and the web.
+      </p>
+
+      {{ if .Articles }}
+      <div class="mt-6 relative max-w-md">
+        <label for="article-search" class="sr-only">Filter articles</label>
+        <svg class="w-4 h-4 text-muted-light dark:text-muted-dark absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input
+          id="article-search"
+          type="search"
+          x-model="query"
+          @input="updateCount()"
+          placeholder="Search by title, topic, or tag..."
+          class="w-full pl-9 pr-4 py-2 text-sm rounded-md bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-ink dark:text-paper placeholder-muted-light dark:placeholder-muted-dark focus:outline-none focus:border-accent dark:focus:border-accent-dark transition-colors"
+        >
+      </div>
+      {{ end }}
+    </header>
+
+    {{ if .Articles }}
+    <div x-ref="list" class="mt-2">
       {{ range .Articles }}
-        {{template "article-card" .}}
-      {{ end }}      
+      <div
+        data-article-item
+        data-title="{{ .Title }}"
+        data-desc="{{ .Description }}"
+        data-tags="{{ range .Tags }}{{ . }} {{ end }}"
+        x-show="matches($el)"
+        class="border-b border-border-light dark:border-border-dark last:border-b-0">
+        {{ template "article-card" . }}
+      </div>
+      {{ end }}
     </div>
-  </section>
-  <section class="h-screen grid place-items-center text-black dark:text-light">
+
+    <div x-cloak x-show="visibleCount === 0" class="py-16 text-center">
+      <p class="text-base text-muted-light dark:text-muted-dark">No articles match &ldquo;<span x-text="query"></span>&rdquo;.</p>
+      <button type="button" @click="query = ''; updateCount()" class="mt-3 text-sm text-accent dark:text-accent-dark underline underline-offset-4 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+        Clear search
+      </button>
+    </div>
     {{ else if .Error }}
-    <p class="text-2xl text-center">Error while loading the articles</p>
+    <div class="py-20 text-center">
+      <p class="text-lg text-ink dark:text-paper">Error while loading the articles.</p>
+      <p class="mt-2 text-sm text-muted-light dark:text-muted-dark">Please try refreshing the page in a moment.</p>
+    </div>
     {{ else }}
-    <p class="text-2xl text-center">No articles found</p>
+    <div class="py-20 text-center">
+      <p class="text-lg text-ink dark:text-paper">No articles found.</p>
+      <p class="mt-2 text-sm text-muted-light dark:text-muted-dark">Check back soon for new writing.</p>
+    </div>
+    {{ end }}
   </section>
-{{ end }}
+</main>
+{{ template "footer" . }}

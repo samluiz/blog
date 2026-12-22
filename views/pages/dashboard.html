@@ -1,4 +1,61 @@
 {{ template "header" . }}
-<div class="grid place-items-center h-screen w-screen">
-  <span class="text-black dark:text-white">WIP</span>
-</div>
+<main id="main-content" class="flex-1">
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-20">
+    <header class="pb-8 border-b border-border-light dark:border-border-dark flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        {{ if .User }}
+          {{ if .User.Avatar }}
+          <img src="{{ .User.Avatar }}" alt="User avatar" width="52" height="52" class="w-14 h-14 rounded-full object-cover border border-border-light dark:border-border-dark">
+          {{ end }}
+          <div>
+            <p class="text-xs uppercase tracking-wider text-muted-light dark:text-muted-dark">Dashboard</p>
+            <h1 class="font-title text-3xl sm:text-4xl tracking-wide text-ink dark:text-paper leading-none mt-1">
+              {{ if .User.Username }}@{{ .User.Username }}{{ else }}Admin{{ end }}
+            </h1>
+            {{ if .User.Provider }}
+            <p class="mt-1 text-xs text-muted-light dark:text-muted-dark">Signed in via {{ .User.Provider }}{{ if .User.IsAdmin }} &middot; Administrator{{ end }}</p>
+            {{ end }}
+          </div>
+        {{ else }}
+          <div>
+            <p class="text-xs uppercase tracking-wider text-muted-light dark:text-muted-dark">Dashboard</p>
+            <h1 class="font-title text-3xl sm:text-4xl tracking-wide text-ink dark:text-paper leading-none mt-1">Admin</h1>
+          </div>
+        {{ end }}
+      </div>
+
+      <form method="POST" action="/auth/logout" class="m-0">
+        <button type="submit" class="px-4 py-2 rounded-md text-sm border border-border-light dark:border-border-dark text-ink dark:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          Log out
+        </button>
+      </form>
+    </header>
+
+    <div class="mt-10">
+      <h2 class="text-lg font-normal text-ink dark:text-paper mb-4">Quick links</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <a href="/" class="group p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">Home</h3>
+          <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">View the public blog &amp; portfolio.</p>
+        </a>
+        <a href="/articles" class="group p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">Articles</h3>
+          <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">Browse all published posts.</p>
+        </a>
+        <a href="/rss.xml" class="group p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">RSS Feed</h3>
+          <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">Inspect the syndication feed.</p>
+        </a>
+        <a href="/sitemap.xml" class="group p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">Sitemap</h3>
+          <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">Verify indexed URLs for SEO.</p>
+        </a>
+        <a href="https://dev.to/dashboard" target="_blank" rel="noopener noreferrer" class="group p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+          <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">Dev.to &#8599;</h3>
+          <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">Manage and publish articles.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+{{ template "footer" . }}

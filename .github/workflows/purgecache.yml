@@ -1,19 +1,28 @@
 name: Purge Cloudflare Cache
 
 on:
-  push:
-    branches: [ main ]
+  workflow_run:
+    workflows: ["Deploy to VPS"]
+    types:
+      - completed
+    branches:
+      - main
 
 jobs:
   purge-cache:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
       - name: Purge cache
         run: |
-          curl -X POST "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
-          -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
-          -H "Content-Type: application/json" \
-          --data '{"purge_everything": true}'
+          set -euo pipefail
+          response=$(curl -sS --fail-with-body -X POST \
+            "https://api.cloudflare.com/client/v4/zones/${{ secrets.CLOUDFLARE_ZONE_ID }}/purge_cache" \
+            -H "Authorization: Bearer ${{ secrets.CLOUDFLARE_API_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything": true}')
+          echo "$response"
+          if ! echo "$response" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true'; then
+            echo "Cloudflare cache purge failed: $response" >&2
+            exit 1
+          fi

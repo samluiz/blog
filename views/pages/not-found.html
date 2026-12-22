@@ -1,6 +1,16 @@
-<div class="grid place-items-center h-screen w-screen">
-    <div class="grid place-items-center gap-4">
-        <span class="text-black dark:text-white text-center" >We couldn't find the page that you're looking for.</span>
-        <a href="/" class="text-black dark:text-white text-center underline underline-offset-2">Go back to the home page</a>
-    </div>
-  </div>
+{{ template "header" . }}
+<main id="main-content" class="flex-1 flex items-center justify-center px-5 sm:px-8 py-20">
+  <section class="max-w-md text-center">
+    <p class="font-title text-6xl tracking-wide text-muted-light dark:text-muted-dark leading-none">404</p>
+    <h1 class="mt-3 text-2xl sm:text-3xl font-normal text-ink dark:text-paper">
+      Page not found
+    </h1>
+    <p class="mt-3 text-sm text-muted-light dark:text-muted-dark leading-relaxed">
+      We couldn't find the page you're looking for. It may have been moved or deleted.
+    </p>
+    <a href="/" class="mt-7 inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm bg-ink text-paper dark:bg-paper dark:text-ink hover:opacity-85 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+      Back to home
+    </a>
+  </section>
+</main>
+{{ template "footer" . }}

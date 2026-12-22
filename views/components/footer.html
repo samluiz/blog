@@ -1,0 +1,13 @@
+{{ define "footer" }}
+<footer class="mt-auto border-t border-border-light dark:border-border-dark">
+  <div class="max-w-4xl mx-auto px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-muted-light dark:text-muted-dark">
+    <p>&copy; {{ if .Year }}{{ .Year }}{{ else }}2025{{ end }} <a href="/" class="text-ink dark:text-paper hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">@samluiz</a></p>
+    <nav aria-label="Footer links" class="flex flex-wrap items-center gap-5">
+      <a href="https://github.com/samluiz" target="_blank" rel="noopener noreferrer" class="hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">GitHub</a>
+      <a href="https://bsky.app/profile/samluiz.com" target="_blank" rel="noopener noreferrer" class="hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">Bluesky</a>
+      <a href="https://www.linkedin.com/in/samluiz/" target="_blank" rel="noopener noreferrer" class="hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">LinkedIn</a>
+      <a href="/rss.xml" class="hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">RSS</a>
+    </nav>
+  </div>
+</footer>
+{{ end }}

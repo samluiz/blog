@@ -1,6 +1,10 @@
-{{define "layout"}}
-{{ template "head" .}}
-<body class="bg-light dark:bg-dark w-screen overflow-x-hidden no-scrollbar">
+{{ define "layout" }}
+{{ template "head" . }}
+<body class="min-h-dvh flex flex-col bg-light dark:bg-dark text-ink dark:text-paper font-body overflow-x-hidden">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-3 focus:py-2 focus:rounded-md focus:bg-ink focus:text-paper dark:focus:bg-paper dark:focus:text-ink focus:text-sm">
+    Skip to content
+  </a>
   {{ embed }}
 </body>
-{{end}}
+</html>
+{{ end }}

@@ -1,44 +1,80 @@
 {{ template "header" . }}
-{{if .Article}}
-<script>hljs.highlightAll();</script>
-<section class="pt-12">
-  <div class="px-4 grid place-items-center mt-12 h-full">
-    <div class="grid place-items-center w-fit">
-        <h2 class="text-sm sm:text-2xl font-bold text-center text-black dark:text-light lg:text-4xl">
-          <div class="grid place-items-start w-full">
-            <span class="text-xs sm:text-sm font-medium text-gray-light dark:text-gray-dark">{{ .Article.PublishedAt }}</span>
-          </div>
-          {{ .Article.Title }}
-          <div class="grid place-items-end w-full">
-            <span class="text-xs sm:text-sm font-medium text-gray-light dark:text-gray-dark">{{ .Article.ReadingTimeMinutes }} min read</span>       
-          </div>
-        </h2>
-    </div>
-  </div>
-</section>
-<div class="grid place-items-center py-6">
-  <div class="grid place-items-center w-full max-w-lg md:max-w-xl lg:max-w-2xl">
-    <article class="prose prose-sm max-w-none text-black dark:text-light sm:prose-base md:prose-lg prose-pre:bg-transparent prose-code:rounded-md prose-li:list-disc 
-    
-    prose-p:max-w-64 prose-li:max-w-64 prose-pre:max-w-64 prose-headings:max-w-64 prose-code:max-w-64
+<main id="main-content" class="flex-1">
+  {{ if .Article }}
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-20">
+    <div class="max-w-[68ch] mx-auto">
+      <a href="/articles" class="inline-flex items-center gap-1.5 text-sm text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors mb-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to articles</span>
+      </a>
 
-    sm:prose-p:max-w-md sm:prose-li:max-w-md sm:prose-pre:max-w-md sm:prose-headings:max-w-md sm:prose-code:max-w-md
-    
-    md:prose-p:max-w-xl md:prose-li:max-w-xl md:prose-pre:max-w-xl md:prose-headings:max-w-xl md:prose-code:max-w-xl
-    
-    lg:prose-p:max-w-2xl lg:prose-li:max-w-2xl lg:prose-pre:max-w-2xl lg:prose-headings:max-w-2xl lg:prose-code:max-w-2xl 
-    
-    dark:prose-code:bg-opacity-50 prose-slate dark:prose-invert">{{ .Markdown }}</article>
-  </div>
-</div>
-{{ else }}
-  {{if .Error}}
-  <section class="h-screen grid place-items-center p-4 text-black dark:text-light">
-    <div>
-      <h2 class="text-4xl text-center lg:text-2xl">Error while loading the article</h2>
-  {{ else }}
-      <h2 class="text-4xl text-center lg:text-2xl">Article not found</h2>
+      <header class="pb-8 mb-8 border-b border-border-light dark:border-border-dark">
+        <h1 class="text-3xl sm:text-4xl font-normal text-ink dark:text-paper leading-tight tracking-tight">
+          {{ .Article.Title }}
+        </h1>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-light dark:text-muted-dark">
+          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            {{ if .Article.PublishedAt }}
+            <time>{{ .Article.PublishedAt }}</time>
+            {{ end }}
+            {{ if and .Article.PublishedAt .Article.ReadingTimeMinutes }}
+            <span aria-hidden="true">&middot;</span>
+            {{ end }}
+            {{ if .Article.ReadingTimeMinutes }}
+            <span>{{ .Article.ReadingTimeMinutes }} min read</span>
+            {{ end }}
+          </div>
+
+          <button
+            type="button"
+            x-data="{ copied: false }"
+            @click="navigator.clipboard.writeText(window.location.href).then(() => { copied = true; setTimeout(() => copied = false, 2000); })"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+            <svg x-show="!copied" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+            <svg x-cloak x-show="copied" class="w-3.5 h-3.5 text-accent dark:text-accent-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span x-text="copied ? 'Copied!' : 'Copy link'">Copy link</span>
+          </button>
+        </div>
+
+        {{ if .Article.Tags }}
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {{ range .Article.Tags }}
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark">#{{ . }}</span>
+          {{ end }}
+        </div>
+        {{ end }}
+      </header>
+
+      <article class="max-w-[68ch] mx-auto prose prose-neutral dark:prose-invert prose-pre:overflow-x-auto prose-pre:rounded-lg prose-code:before:content-none prose-code:after:content-none prose-img:rounded-lg prose-headings:font-normal prose-headings:tracking-tight">
+        {{ .Markdown }}
+      </article>
     </div>
   </section>
-  {{end}}
-{{end}}
+
+  <link rel="stylesheet" href="/static/css/highlightjs.min.css">
+  <script src="/static/js/highlight.min.js"></script>
+  <script>
+    if (window.hljs) {
+      hljs.highlightAll();
+    }
+  </script>
+  {{ else if .Error }}
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-28 text-center">
+    <h1 class="text-2xl sm:text-3xl font-normal text-ink dark:text-paper">Error while loading the article</h1>
+    <p class="mt-3 text-sm text-muted-light dark:text-muted-dark">Something went wrong while fetching this article. Please try again later.</p>
+    <a href="/articles" class="mt-6 inline-flex items-center px-4 py-2 rounded-md text-sm border border-border-light dark:border-border-dark text-ink dark:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">
+      &larr; Back to articles
+    </a>
+  </section>
+  {{ else }}
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-28 text-center">
+    <h1 class="text-2xl sm:text-3xl font-normal text-ink dark:text-paper">Article not found</h1>
+    <p class="mt-3 text-sm text-muted-light dark:text-muted-dark">The article you are looking for does not exist or may have been moved.</p>
+    <a href="/articles" class="mt-6 inline-flex items-center px-4 py-2 rounded-md text-sm border border-border-light dark:border-border-dark text-ink dark:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">
+      &larr; Back to articles
+    </a>
+  </section>
+  {{ end }}
+</main>
+{{ template "footer" . }}
