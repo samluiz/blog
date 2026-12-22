@@ -20,9 +20,9 @@
       {{ .Description }}
     </p>
     {{ end }}
-    {{ if .Tags }}
+    {{ if .TagList }}
     <div class="mt-2.5 flex flex-wrap gap-1.5">
-      {{ range .Tags }}
+      {{ range .TagList }}
       <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark">#{{ . }}</span>
       {{ end }}
     </div>

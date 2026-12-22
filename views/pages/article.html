@@ -37,9 +37,9 @@
           </button>
         </div>
 
-        {{ if .Article.Tags }}
+        {{ if .Article.TagList }}
         <div class="mt-4 flex flex-wrap gap-1.5">
-          {{ range .Article.Tags }}
+          {{ range .Article.TagList }}
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark">#{{ . }}</span>
           {{ end }}
         </div>

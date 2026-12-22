@@ -57,7 +57,7 @@
         data-article-item
         data-title="{{ .Title }}"
         data-desc="{{ .Description }}"
-        data-tags="{{ range .Tags }}{{ . }} {{ end }}"
+        data-tags="{{ range .TagList }}{{ . }} {{ end }}"
         x-show="matches($el)"
         class="border-b border-border-light dark:border-border-dark last:border-b-0">
         {{ template "article-card" . }}
