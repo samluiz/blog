@@ -113,10 +113,12 @@ func main() {
 		hstsMaxAge = 31536000
 	}
 	app.Use(helmet.New(helmet.Config{
-		XFrameOptions:          "DENY",
-		ReferrerPolicy:         "strict-origin-when-cross-origin",
-		CrossOriginOpenerPolicy: "same-origin",
-		HSTSMaxAge:             hstsMaxAge,
+		XFrameOptions:             "DENY",
+		ReferrerPolicy:            "strict-origin-when-cross-origin",
+		CrossOriginEmbedderPolicy: "unsafe-none",
+		CrossOriginOpenerPolicy:   "same-origin",
+		CrossOriginResourcePolicy: "cross-origin",
+		HSTSMaxAge:                hstsMaxAge,
 		ContentSecurityPolicy: strings.Join([]string{
 			"default-src 'self'",
 			"script-src 'self' 'unsafe-inline' 'unsafe-eval'",
