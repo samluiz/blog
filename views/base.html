@@ -22,8 +22,8 @@
   <meta name="twitter:description" content="{{ .Description }}">
   <meta name="twitter:image" content="https://i.ibb.co/DQcfRHf/Thumbnail.jpg">
   <title>@samluiz | {{ .PageTitle }}</title>
-  <link rel="stylesheet" href="/static/css/tailwind.css">
-  <script defer src="/static/js/htmx.min.js"></script>
-  <script defer src="/static/js/alpine.min.js"></script>
+  <link rel="stylesheet" href="/static/css/tailwind.css?v={{ .AssetVersion }}">
+  <script defer src="/static/js/htmx.min.js?v={{ .AssetVersion }}"></script>
+  <script defer src="/static/js/alpine.min.js?v={{ .AssetVersion }}"></script>
 </head>
 {{ end }}

@@ -2,8 +2,10 @@ package routes
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/xml"
 	"errors"
 	"html/template"
@@ -38,7 +40,17 @@ var (
 	LOGGER = logger.New(os.Stdout, logger.DebugLevel, "[ROUTER]")
 	// Precomputed dummy bcrypt hash (cost 12) for timing-attack mitigation when user is not found.
 	dummyBcryptHash = []byte("$2a$12$R9h/cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW")
+	assetVersion    = computeAssetVersion("static/css/tailwind.css")
 )
+
+func computeAssetVersion(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return strconv.FormatInt(time.Now().Unix(), 36)
+	}
+	sum := sha256.Sum256(data)
+	return hex.EncodeToString(sum[:4])
+}
 
 type Router interface {
 	HomePage(c *fiber.Ctx) error
@@ -104,6 +116,7 @@ func BaseTemplateData(pageTitle, description, route, ogType, lang string, isLogg
 		"IsLogged":     isLogged,
 		"User":         usr,
 		"Year":         time.Now().Year(),
+		"AssetVersion": assetVersion,
 		"Error":        errMsg,
 	}
 }
