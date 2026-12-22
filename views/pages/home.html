@@ -1,53 +1,134 @@
 {{ template "header" . }}
-<main>
-  <div class="grid grid-flow-row">
-    <div class="grid place-items-center mt-16 2xl:mt-24">
-      {{ template "logo" .}}
-      <div x-data="{ 
-        isOpen: false,
-        loaded: true
-        }" x-init="setTimeout(() => { loaded = false; }, 3000)" class="relative">
-        <h1 x-bind:class="{ 'blink': loaded }" @mouseenter="isOpen = true" @mouseleave="isOpen = false;" class="text-4xl font-title mt-4 select-none cursor-pointer text-black dark:text-light">@samluiz</h1>
-        <ul x-data="{
-          socials: [
-            { name: 'github', link: 'https://github.com/samluiz' },
-            { name: 'bluesky', link: 'https://bsky.app/profile/samluiz.com' },
-            { name: 'linkedin', link: 'https://www.linkedin.com/in/samluiz/' }
-            ]
-          }" x-show="isOpen" @mouseenter="isOpen = true" @mouseleave="setTimeout(() => { isOpen = false; }, 500)" class="absolute mt-1 w-full bg-light dark:bg-dark">
-          <template x-for="social in socials" :key="social.name">
-            <li class="py-2 px-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 duration-150">
-              <a :href="social.link" target="_blank" class="grid place-items-center grid-flow-col space-x-2">
-                <span x-text="social.name" class="font-semibold antialiased text-black dark:text-light"></span>
-              </a>
-            </li>
-          </template>
-        </ul>
+<main id="main-content" class="flex-1">
+  <!-- Hero -->
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-16 sm:pb-20 border-b border-border-light dark:border-border-dark">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-8 sm:gap-10">
+      <div class="shrink-0">
+        {{ template "logo" . }}
+      </div>
+      <div class="min-w-0">
+        <h1 class="font-title text-5xl sm:text-6xl tracking-wide text-ink dark:text-paper leading-none">@samluiz</h1>
+        {{ if .Bio }}
+        <p class="mt-4 text-lg sm:text-xl text-muted-light dark:text-muted-dark leading-relaxed max-w-[54ch]">
+          {{ .Bio }}
+        </p>
+        {{ end }}
+
+        <!-- Actions -->
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a href="/articles" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm bg-ink text-paper dark:bg-paper dark:text-ink hover:opacity-85 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+            Read articles
+          </a>
+          <a href="#projects" class="inline-flex items-center justify-center px-5 py-2.5 rounded-md text-sm border border-border-light dark:border-border-dark text-ink dark:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+            View projects
+          </a>
+        </div>
+
+        <!-- Social links -->
+        <nav aria-label="Social links" class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-light dark:text-muted-dark">
+          <a href="https://github.com/samluiz" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a href="https://bsky.app/profile/samluiz.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 01-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8z"/></svg>
+            <span>Bluesky</span>
+          </a>
+          <a href="https://www.linkedin.com/in/samluiz/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            <span>LinkedIn</span>
+          </a>
+          <a href="/rss.xml" class="inline-flex items-center gap-1.5 hover:text-ink dark:hover:text-paper transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 019 9"/><path d="M4 4a16 16 0 0116 16"/><circle cx="5" cy="19" r="1"/></svg>
+            <span>RSS</span>
+          </a>
+        </nav>
       </div>
     </div>
-    <div class="max-w-xl sm:max-w-2xl md:max-w-3xl px-2 mx-auto mt-2 md:mt-4 lg:mt-8">
-      <p class="text-center text-lg sm:text-xl md:text-3xl text-black dark:text-light">{{ .Bio }}</p>
+  </section>
+
+  <!-- Selected Projects -->
+  <section id="projects" class="max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-16 border-b border-border-light dark:border-border-dark scroll-mt-16">
+    <div class="flex items-baseline justify-between gap-4 mb-6">
+      <h2 class="text-xl sm:text-2xl font-normal text-ink dark:text-paper tracking-tight">Selected projects</h2>
+      <a href="https://github.com/samluiz?tab=repositories" target="_blank" rel="noopener noreferrer" class="text-sm text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+        GitHub &rarr;
+      </a>
     </div>
-    <div class="w-screen grid place-items-center mt-8 2xl:mt-12">
-      <span class="text-center w-full text-xl 2xl:pb-6 text-black dark:text-light">Recent articles</span>
-    </div>
-    <div class="max-w-56 sm:max-w-72 md:max-w-xs xl:max-w-sm mx-auto text-center mb-2 2xl:mb-4">
-        <div class="grid place-items-center py-4">
-          {{ if .Articles}}
-            {{ range .Articles }}
-              {{template "article-card" .}}
-            {{ end }}
-          {{ else }}
-            {{ if .Error}}
-              <p class="text-center text-lg py-8 text-black dark:text-light">Error while loading the articles</p>
-            {{ else }}
-              <p class="text-center text-lg py-8text-black dark:text-light">No articles found</p>
-            {{ end }}
+
+    {{ if .Repos }}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {{ range .Repos }}
+      <a href="{{ .HTMLURL }}" target="_blank" rel="noopener noreferrer" class="group flex flex-col justify-between p-5 rounded-lg border border-border-light dark:border-border-dark bg-light dark:bg-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark hover:border-muted-light/50 dark:hover:border-muted-dark/50 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+        <div>
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors break-words">
+              {{ .Name }}
+            </h3>
+            <span class="text-xs text-muted-light dark:text-muted-dark shrink-0 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" aria-hidden="true">&#8599;</span>
+          </div>
+          {{ if .Description }}
+          <p class="mt-2 text-sm text-muted-light dark:text-muted-dark leading-relaxed line-clamp-2">
+            {{ .Description }}
+          </p>
           {{ end }}
         </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-light dark:text-muted-dark">
+          {{ if .Language }}
+          <span class="inline-flex items-center gap-1.5">
+            <span class="lang-dot" data-lang="{{ .Language }}" aria-hidden="true"></span>
+            <span>{{ .Language }}</span>
+          </span>
+          {{ end }}
+          {{ if .Stars }}
+          <span class="inline-flex items-center gap-1" aria-label="{{ .Stars }} stars">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>{{ .Stars }}</span>
+          </span>
+          {{ end }}
+          {{ if .Topics }}
+          <div class="flex flex-wrap gap-1">
+            {{ range .Topics }}
+            <span class="px-1.5 py-0.5 rounded bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-[10px]">{{ . }}</span>
+            {{ end }}
+          </div>
+          {{ end }}
+        </div>
+      </a>
+      {{ end }}
     </div>
-    <div class="text-center">
-      <a href="/articles" class="text-md 2xl:text-lg underline underline-offset-2 text-black dark:text-light">See all articles</a>
+    {{ else }}
+    <a href="https://github.com/samluiz" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between gap-4 p-5 rounded-lg border border-border-light dark:border-border-dark hover:bg-surface-light/70 dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+      <div>
+        <h3 class="text-base text-ink dark:text-paper group-hover:text-accent dark:group-hover:text-accent-dark transition-colors">github.com/samluiz</h3>
+        <p class="mt-1 text-sm text-muted-light dark:text-muted-dark">Explore open-source projects, experiments, and tools on GitHub.</p>
+      </div>
+      <span class="text-muted-light dark:text-muted-dark group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" aria-hidden="true">&#8599;</span>
+    </a>
+    {{ end }}
+  </section>
+
+  <!-- Recent Articles -->
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-16">
+    <div class="flex items-baseline justify-between gap-4 mb-4">
+      <h2 class="text-xl sm:text-2xl font-normal text-ink dark:text-paper tracking-tight">Recent writing</h2>
+      <a href="/articles" class="text-sm text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+        All articles &rarr;
+      </a>
     </div>
-  </div>
+
+    {{ if .Articles }}
+    <div>
+      {{ range .Articles }}
+        {{ template "article-card" . }}
+      {{ end }}
+    </div>
+    {{ else if .Error }}
+    <p class="py-10 text-sm text-muted-light dark:text-muted-dark">Unable to load articles right now. Please try again later.</p>
+    {{ else }}
+    <p class="py-10 text-sm text-muted-light dark:text-muted-dark">No articles published yet.</p>
+    {{ end }}
+  </section>
 </main>
+{{ template "footer" . }}

@@ -1,21 +1,40 @@
 {{ define "header" }}
-<header class="fixed flex items-center justify-start bg-light dark:bg-dark w-screen h-12 z-50">
-  <nav class="flex flex-row justify-start w-full text-black dark:text-white gap-6 items-center m-4 bg-transparent">
-    <a href="/" class="text-md w-fit whitespace-nowrap 2xl:text-lg">/home</a>
-    <a href="/articles" class="text-md w-fit whitespace-nowrap 2xl:text-lg">/articles</a>
-    <a href="/dashboard" class="text-md w-fit whitespace-nowrap 2xl:text-lg">/dashboard</a>
-    {{ if .IsLogged }}
-    <div class="w-full flex items-center justify-end gap-4">
-      <a href="/internal/auth/logout" class="text-md w-fit whitespace-nowrap 2xl:text-lg">/logout</a>
-      {{ if .User.Avatar }}
-      <img src="{{ .User.Avatar }}" alt="User avatar" class="clip-circle">
+<header class="sticky top-0 z-50 w-full backdrop-blur-md bg-light/85 dark:bg-dark/85 border-b border-border-light dark:border-border-dark">
+  <nav aria-label="Primary navigation" class="max-w-4xl mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-6 min-w-0">
+      <a href="/" class="inline-flex items-center gap-2 text-ink dark:text-paper hover:opacity-80 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm shrink-0">
+        <picture class="shrink-0">
+          <source srcset="/static/assets/img/logo_white.svg" media="(prefers-color-scheme: dark)">
+          <img src="/static/assets/img/logo_black.svg" alt="" width="14" height="28" class="h-5 w-auto">
+        </picture>
+        <span class="font-title text-xl tracking-wide leading-none">@samluiz</span>
+      </a>
+      <div class="flex items-center gap-5 text-sm">
+        <a href="/articles" class="text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">Articles</a>
+        <a href="/#projects" class="text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">Projects</a>
+        <a href="/rss.xml" class="hidden sm:inline-block text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm" aria-label="RSS feed">RSS</a>
+        {{ if and .IsLogged .User .User.IsAdmin }}
+        <a href="/dashboard" class="text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">Dashboard</a>
+        {{ end }}
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 shrink-0">
+      {{ if .IsLogged }}
+        {{ if .User }}
+          {{ if .User.Avatar }}
+          <img src="{{ .User.Avatar }}" alt="User avatar" width="28" height="28" class="avatar-circle border border-border-light dark:border-border-dark">
+          {{ end }}
+        {{ end }}
+        <form method="POST" action="/auth/logout" class="m-0">
+          <button type="submit" class="text-sm text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+            Logout
+          </button>
+        </form>
+      {{ else }}
+        <a href="/auth/login" class="text-sm text-muted-light dark:text-muted-dark hover:text-ink dark:hover:text-paper transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">Login</a>
       {{ end }}
     </div>
-    {{ else }}
-    <div class="w-full flex items-center justify-end">
-      <a href="/auth/login" class="text-md w-fit whitespace-nowrap 2xl:text-lg">/login</a>
-    </div>
-    {{ end }}
   </nav>
 </header>
 {{ end }}

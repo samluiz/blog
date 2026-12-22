@@ -1,14 +1,32 @@
-{{ define "article-card"}}
-      <div class="grid place-items-start py-2 md:py-4 text-gray-light dark:text-gray-dark w-full text-start">
-        <p class="text-sm font-medium 2xl:text-lg">{{ .PublishedAt }}</p>
-        <a href="/articles/{{ .Slug }}">
-          <h2 class="text-md xl:text-xl 2xl:text-2xl overflow-hidden line-clamp-4 text-black dark:text-light text-ellipsis underline underline-offset-2 decoration-solid decoration-black dark:decoration-white decoration-1">
-            {{with .Title }}
-          {{.}}
-            {{else}}
-            Oops... There should be an article title here
-            {{end}}
-        </h2>
-        </a>
-      </div>
+{{ define "article-card" }}
+<article class="group py-5 border-b border-border-light dark:border-border-dark last:border-b-0">
+  <a href="/articles/{{ .Slug }}" class="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent dark:focus-visible:outline-accent-dark rounded-sm">
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-light dark:text-muted-dark mb-1.5">
+      {{ if .PublishedAt }}
+      <time>{{ .PublishedAt }}</time>
+      {{ end }}
+      {{ if and .PublishedAt .ReadingTimeMinutes }}
+      <span aria-hidden="true">&middot;</span>
+      {{ end }}
+      {{ if .ReadingTimeMinutes }}
+      <span>{{ .ReadingTimeMinutes }} min read</span>
+      {{ end }}
+    </div>
+    <h3 class="text-lg sm:text-xl font-normal text-ink dark:text-paper leading-snug group-hover:text-accent dark:group-hover:text-accent-dark group-hover:translate-x-0.5 transition-all duration-200 underline-offset-4 group-hover:underline">
+      {{ with .Title }}{{ . }}{{ else }}Untitled article{{ end }}
+    </h3>
+    {{ if .Description }}
+    <p class="mt-1.5 text-sm sm:text-[15px] text-muted-light dark:text-muted-dark leading-relaxed line-clamp-2 max-w-[68ch]">
+      {{ .Description }}
+    </p>
+    {{ end }}
+    {{ if .Tags }}
+    <div class="mt-2.5 flex flex-wrap gap-1.5">
+      {{ range .Tags }}
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-muted-light dark:text-muted-dark">#{{ . }}</span>
+      {{ end }}
+    </div>
+    {{ end }}
+  </a>
+</article>
 {{ end }}

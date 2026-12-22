@@ -1,28 +1,69 @@
 {{ template "header" . }}
-<section class="h-screen grid place-items-center">
-  <div class="grid place-items-center">
-        <form hx-post="/internal/auth/login" hx-headers='{"X-Redirect":"{{ .Redirect }}"}' hx-swap="innerHTML" hx-target="#error" class="flex justify-items-center items-center px-1 flex-col sm:flex-row gap-12">
-          {{ template "logo" .}}
-            <div>
-              <div class="grid place-items-center w-full">
-                <input type="text" required name="username" placeholder="username" class="w-full p-2 mt-2 rounded-sm focus:outline-none focus:ring-0 focus:border-[1px] focus:border-solid focus:border-gray-700 bg-gray-dark dark:bg-gray-light placeholder-dark dark:placeholder-light">
-              </div>
-              <div class="grid place-items-center w-full">
-                <input type="password" required name="password" placeholder="password" class="w-full p-2 mt-2 rounded-sm focus:outline-none focus:ring-0 focus:border-[1px] focus:border-solid focus:border-gray-700 bg-gray-dark dark:bg-gray-light placeholder-dark dark:placeholder-light">
-              </div>    
-              <div class="grid place-items-center w-full">
-                <div class="grid place-items-center gap-y-0.5 mt-2 w-full">
-                  <button type="submit" class="w-full p-2 border-gray-light dark:border-gray-dark text-black rounded-sm dark:text-light border-[1px]">login</button>
-                  <div class="relative flex py-0.5 items-center w-full">
-                    <div class="flex-grow border-t border-[1px] border-gray-light dark:border-gray-dark"></div>
-                    <span class="flex-shrink mx-4 text-gray-light dark:text-gray-dark">or login with</span>
-                    <div class="flex-grow border-t border-[1px] border-gray-light dark:border-gray-dark"></div>
-                   </div>                
-                  <a href="{{ .GithubURL }}" class="w-full p-2 text-center border-gray-light dark:border-gray-dark text-black rounded-sm dark:text-light border-[1px]">github</a>
-                </div>
-              </div>
-              <p id="error" class="text-center text-xs mt-1 text-red-500"></p>
-            </div>
-          </form>
-  </div>
-</section>
+<main id="main-content" class="flex-1 flex items-center justify-center px-5 sm:px-8 py-16">
+  <section class="w-full max-w-sm rounded-xl border border-border-light dark:border-border-dark bg-light dark:bg-dark p-7 sm:p-8">
+    <div class="flex flex-col items-center text-center mb-6">
+      <picture class="select-none mb-3">
+        <source srcset="/static/assets/img/logo_white.svg" media="(prefers-color-scheme: dark)">
+        <img src="/static/assets/img/logo_black.svg" alt="samluiz logo" width="28" height="56" class="h-10 w-auto">
+      </picture>
+      <h1 class="font-title text-3xl tracking-wide text-ink dark:text-paper leading-none">Sign in</h1>
+      <p class="mt-1.5 text-sm text-muted-light dark:text-muted-dark">Access your @samluiz account</p>
+    </div>
+
+    <form
+      hx-post="/internal/auth/login"
+      hx-headers='{"X-Redirect":"{{ .Redirect }}"}'
+      hx-target="#error"
+      hx-swap="innerHTML"
+      hx-on::response-error="document.getElementById('error').textContent = event.detail.xhr.responseText || 'Invalid credentials. Please try again.'"
+      class="space-y-4">
+      <div>
+        <label for="username" class="block text-xs text-muted-light dark:text-muted-dark mb-1.5">Username</label>
+        <input
+          id="username"
+          type="text"
+          name="username"
+          required
+          autocomplete="username"
+          placeholder="your username"
+          class="w-full px-3 py-2 text-sm rounded-md bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-ink dark:text-paper placeholder-muted-light/70 dark:placeholder-muted-dark/70 focus:outline-none focus:border-accent dark:focus:border-accent-dark transition-colors">
+      </div>
+
+      <div>
+        <label for="password" class="block text-xs text-muted-light dark:text-muted-dark mb-1.5">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          placeholder="••••••••"
+          class="w-full px-3 py-2 text-sm rounded-md bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark text-ink dark:text-paper placeholder-muted-light/70 dark:placeholder-muted-dark/70 focus:outline-none focus:border-accent dark:focus:border-accent-dark transition-colors">
+      </div>
+
+      <button
+        type="submit"
+        class="w-full py-2.5 px-4 rounded-md text-sm bg-ink text-paper dark:bg-paper dark:text-ink hover:opacity-85 transition-opacity cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+        Sign in
+      </button>
+
+      <p id="error" role="alert" aria-live="polite" class="min-h-[1.25rem] text-center text-xs text-red-600 dark:text-red-400"></p>
+    </form>
+
+    {{ if .GithubURL }}
+    <div class="relative flex items-center my-5">
+      <div class="flex-grow border-t border-border-light dark:border-border-dark"></div>
+      <span class="shrink mx-3 text-xs text-muted-light dark:text-muted-dark">or continue with</span>
+      <div class="flex-grow border-t border-border-light dark:border-border-dark"></div>
+    </div>
+
+    <a
+      href="{{ .GithubURL }}"
+      class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-md text-sm border border-border-light dark:border-border-dark text-ink dark:text-paper hover:bg-surface-light dark:hover:bg-surface-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:outline-accent-dark">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+      <span>GitHub</span>
+    </a>
+    {{ end }}
+  </section>
+</main>
+{{ template "footer" . }}
