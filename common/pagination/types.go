@@ -12,56 +12,49 @@ type Pagination struct {
 	SortBy  string
 }
 
-// this function is used to validate the pagination values and return the total pages with an error if there is one
+// validate checks pagination bounds and returns totalPages.
 func (p *Pagination) validate(totalItems int) (int, error) {
-	totalPages := int(math.Round(float64(totalItems) / float64(p.Size)))
+	if p.Size <= 0 {
+		return 0, ErrSizeOutOfRange
+	}
 	if p.Page < 0 {
+		return 0, ErrPageOutOfRange
+	}
+	if totalItems < 0 {
+		totalItems = 0
+	}
+	totalPages := int(math.Ceil(float64(totalItems) / float64(p.Size)))
+	if totalPages == 0 && p.Page > 1 {
 		return totalPages, ErrPageOutOfRange
 	}
-	if p.Size < 0 {
-		return totalPages, ErrSizeOutOfRange
-	}
-	if totalPages < p.Page {
+	if totalPages > 0 && p.Page > totalPages {
 		return totalPages, ErrPageOutOfRange
 	}
 	return totalPages, nil
 }
 
-// this function is used to get the values for the pagination and return the 
-// offset, limit, totalPages, orderBy, sortBy and an error if there is one
+// GetValues validates the pagination settings and returns
+// offset, limit, totalPages, orderBy, sortBy, and any validation error.
 func (p *Pagination) GetValues(totalItems int) (int, int, int, string, string, error) {
-	var offset int
-	var limit int
-	var orderBy string
-	var sortBy string
-
 	totalPages, err := p.validate(totalItems)
-
 	if err != nil {
 		return 0, 0, totalPages, "", "", err
 	}
 
+	limit := p.Size
+	var offset int
 	if p.Page > 0 {
-		offset = (p.Page - 1) * p.Size
-	} else {
-		offset = 0
+		offset = (p.Page - 1) * limit
 	}
 
-	if p.Size > 0 {
-		limit = p.Size
-	} else {
-		limit = 10
-	}
-
-	if p.OrderBy == "" {
+	orderBy := p.OrderBy
+	if orderBy == "" {
 		orderBy = "id"
-	} else {
-		orderBy = p.OrderBy
 	}
-	if p.SortBy == "" {
+
+	sortBy := p.SortBy
+	if sortBy == "" {
 		sortBy = "ASC"
-	} else {
-		sortBy = p.SortBy
 	}
 
 	return offset, limit, totalPages, orderBy, sortBy, nil

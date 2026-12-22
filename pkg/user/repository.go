@@ -27,71 +27,60 @@ func NewRepository(db *sqlx.DB) Repository {
 
 func (r *repository) UserExistsById(id int) error {
 	var count int
-	err := r.db.Get(&count, "SELECT COUNT(*) FROM users WHERE username = ?", id)
-
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return nil
-		}
+	if err := r.db.Get(&count, "SELECT COUNT(*) FROM users WHERE id = ?", id); err != nil {
 		return err
 	}
-
+	if count == 0 {
+		return types.ErrUserNotFound
+	}
 	return nil
 }
 
 func (r *repository) FindUserById(id int) (*types.GetUserOutput, error) {
 	var user types.GetUserOutput
 	err := r.db.Get(&user, "SELECT id, username, password, is_admin, avatar, created_at, updated_at FROM users WHERE id = ?", id)
-
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, types.ErrUserNotFound
 		}
 		return nil, err
 	}
-
 	return &user, nil
 }
 
 func (r *repository) FindUserByUsername(username string) (*types.GetUserOutput, error) {
 	var user types.GetUserOutput
 	err := r.db.Get(&user, "SELECT id, username, password, is_admin, avatar, created_at, updated_at FROM users WHERE username = ?", username)
-
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, types.ErrUserNotFound
 		}
 		return nil, err
 	}
-
 	return &user, nil
 }
 
 func (r *repository) FindExternalUserByUsername(username string, provider string) (*types.GetExternalUserOutput, error) {
 	var user types.GetExternalUserOutput
 	err := r.db.Get(&user, "SELECT id, name, username, provider, avatar, created_at, updated_at FROM external_users WHERE provider = ? AND username = ?", provider, username)
-
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, types.ErrUserNotFound
 		}
 		return nil, err
 	}
-
 	return &user, nil
 }
 
 func (r *repository) FindExternalUserByProviderId(id int, provider string) (*types.GetExternalUserOutput, error) {
 	var user types.GetExternalUserOutput
 	err := r.db.Get(&user, "SELECT id, name, username, provider, avatar, created_at, updated_at FROM external_users WHERE provider = ? AND provider_id = ?", provider, id)
-
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, types.ErrUserNotFound
 		}
 		return nil, err
 	}
-
 	return &user, nil
 }
 
@@ -105,13 +94,15 @@ func (r *repository) FindUsers() ([]*types.GetUserOutput, error) {
 }
 
 func (r *repository) SaveUser(user *types.CreateExternalUserInput) (*types.GetExternalUserOutput, error) {
-	result, err := r.db.Exec("INSERT INTO external_users (provider_id, name, username, provider, avatar) VALUES (?, ?, ?, ?, ?)", user.ProviderId, user.Name, user.Username, user.Provider, user.Avatar)
+	result, err := r.db.Exec(
+		"INSERT INTO external_users (provider_id, name, username, provider, avatar) VALUES (?, ?, ?, ?, ?)",
+		user.ProviderId, user.Name, user.Username, user.Provider, user.Avatar,
+	)
 	if err != nil {
 		return nil, err
 	}
 
-	_, err = result.LastInsertId()
-	if err != nil {
+	if _, err = result.LastInsertId(); err != nil {
 		return nil, err
 	}
 

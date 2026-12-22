@@ -2,30 +2,26 @@ package islogged
 
 import (
 	"log"
+	"net/url"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/samluiz/blog/api/routes"
+	"github.com/samluiz/blog/common/redirect"
 )
 
 func New(config Config) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		log.Default().Printf("validating session...")
-
 		session, err := config.Session.Get(c)
-
 		if err != nil {
-			log.Default().Printf("error retrieving the session: %v", err)
+			log.Printf("error retrieving the session: %v", err)
 			return c.Redirect("/")
 		}
 
 		isLogged := session.Get(routes.IS_LOGGED)
-
 		if isLogged == nil || isLogged == false {
-			log.Default().Printf("user is not logged in. redirecting to login...")
-			return c.Redirect("/auth/login?redirect=" + c.Path())
+			target := redirect.SafeRedirect(c.Path(), "/")
+			return c.Redirect("/auth/login?redirect=" + url.QueryEscape(target))
 		}
-
-		log.Default().Println("user is logged in")
 
 		return c.Next()
 	}

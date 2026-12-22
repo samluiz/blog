@@ -7,8 +7,10 @@ type ArticleResponse struct {
 	Slug               string
 	TagList            []string
 	PublishedAt        string
+	PublishedAtRaw     string
 	ReadingTimeMinutes int
 	BodyMarkdown       string
+	Lang               string
 }
 
 type GetArticlesResponse struct {

@@ -7,6 +7,11 @@ import (
 	"github.com/google/uuid"
 )
 
+var (
+	specialCharsRegex = regexp.MustCompile(`[^a-zA-Z0-9\s]`)
+	multiSpaceRegex   = regexp.MustCompile(`\s+`)
+)
+
 func GenerateSlugId() string {
 	return uuid.NewString()[:7]
 }
@@ -19,9 +24,7 @@ func GenerateSlug(title string, slugId string) string {
 }
 
 func removeSpecialChars(s string) string {
-	regex := regexp.MustCompile(`[^a-zA-Z0-9\s]`)
-	s = regex.ReplaceAllString(s, "")
-	regex = regexp.MustCompile(`\s+`)
-	s = regex.ReplaceAllString(s, " ")
-	return s
+	s = specialCharsRegex.ReplaceAllString(s, "")
+	s = multiSpaceRegex.ReplaceAllString(s, " ")
+	return strings.TrimSpace(s)
 }

@@ -50,9 +50,7 @@ func (r *repository) FindCommentById(id int) (*types.Comment, error) {
 }
 
 func (r *repository) FindCommentsByUserId(userId int) ([]*types.Comment, error) {
-
 	userRepo := user.NewRepository(r.db)
-
 	if err := userRepo.UserExistsById(userId); err != nil {
 		return nil, err
 	}
@@ -66,25 +64,26 @@ func (r *repository) FindCommentsByUserId(userId int) ([]*types.Comment, error) 
 }
 
 func (r *repository) CreateComment(input *types.CreateCommentInput) (*types.Comment, error) {
-
 	userRepo := user.NewRepository(r.db)
-
 	if err := userRepo.UserExistsById(input.AuthorID); err != nil {
 		return nil, err
 	}
 
-	var comment types.Comment
-	res := r.db.MustExec("INSERT INTO comments (author_id, article_id, content) VALUES (?, ?, ?) RETURNING *", input.AuthorID, input.ArticleID, input.Content)
-
-	idCreated, err := res.LastInsertId()
-
+	res, err := r.db.Exec(
+		"INSERT INTO comments (author_id, article_id, content) VALUES (?, ?, ?)",
+		input.AuthorID, input.ArticleID, input.Content,
+	)
 	if err != nil {
 		return nil, err
 	}
 
-	err = r.db.Get(&comment, "SELECT * FROM comments WHERE id = ?", idCreated)
-
+	idCreated, err := res.LastInsertId()
 	if err != nil {
+		return nil, err
+	}
+
+	var comment types.Comment
+	if err := r.db.Get(&comment, "SELECT * FROM comments WHERE id = ?", idCreated); err != nil {
 		return nil, err
 	}
 
@@ -92,18 +91,24 @@ func (r *repository) CreateComment(input *types.CreateCommentInput) (*types.Comm
 }
 
 func (r *repository) UpdateComment(id int, input *types.UpdateCommentInput) (*types.Comment, error) {
-	var comment types.Comment
-	res := r.db.MustExec("UPDATE comments SET content = ? WHERE id = ? RETURNING *", input.Content, id)
-
-	_, err := res.RowsAffected()
-
+	res, err := r.db.Exec("UPDATE comments SET content = ? WHERE id = ?", input.Content, id)
 	if err != nil {
 		return nil, err
 	}
 
-	err = r.db.Get(&comment, "SELECT * FROM comments WHERE id = ?", id)
-
+	rows, err := res.RowsAffected()
 	if err != nil {
+		return nil, err
+	}
+	if rows == 0 {
+		return nil, types.ErrCommentNotFound
+	}
+
+	var comment types.Comment
+	if err := r.db.Get(&comment, "SELECT * FROM comments WHERE id = ?", id); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, types.ErrCommentNotFound
+		}
 		return nil, err
 	}
 
@@ -111,46 +116,31 @@ func (r *repository) UpdateComment(id int, input *types.UpdateCommentInput) (*ty
 }
 
 func (r *repository) DeleteComment(id int) error {
-
 	if err := r.CommentExists(id); err != nil {
 		return err
 	}
 
 	_, err := r.db.Exec("DELETE FROM comments WHERE id = ?", id)
-	if err != nil {
-		return err
-	}
-	return nil
+	return err
 }
 
 func (r *repository) DeleteCommentsByArticleId(articleId int) error {
-
 	articleRepo := article.NewRepository(r.db)
-
 	if err := articleRepo.ArticleExists(articleId); err != nil {
-		if err == sql.ErrNoRows {
-			return types.ErrArticleNotFound
-		}
 		return err
 	}
 
 	_, err := r.db.Exec("DELETE FROM comments WHERE article_id = ?", articleId)
-	if err != nil {
-		return err
-	}
-	return nil
+	return err
 }
 
 func (r *repository) CommentExists(id int) error {
 	var count int
-	err := r.db.Get(&count, "SELECT COUNT(*) FROM comments WHERE id = ?", id)
-
-	if err != nil {
-		if err == sql.ErrNoRows {
-			return types.ErrCommentNotFound
-		}
+	if err := r.db.Get(&count, "SELECT COUNT(*) FROM comments WHERE id = ?", id); err != nil {
 		return err
 	}
-
+	if count == 0 {
+		return types.ErrCommentNotFound
+	}
 	return nil
 }

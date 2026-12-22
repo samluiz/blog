@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	_ "github.com/tursodatabase/libsql-client-go/libsql"
 	"golang.org/x/crypto/bcrypt"
-	_ "modernc.org/sqlite"
 )
+
+const adminBcryptCost = 12
 
 var createTableStatement = `
 CREATE TABLE IF NOT EXISTS users (
@@ -38,6 +40,7 @@ CREATE TABLE IF NOT EXISTS articles (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
     slug TEXT NOT NULL UNIQUE,
+    slug_id TEXT NOT NULL DEFAULT '',
     content TEXT DEFAULT '',
     tags TEXT DEFAULT '',
     author_id INTEGER NOT NULL,
@@ -60,19 +63,27 @@ CREATE TABLE IF NOT EXISTS comments (
 
 func NewConnection() (*sqlx.DB, error) {
 	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		return nil, fmt.Errorf("DATABASE_URL is not set")
+	}
 	authToken := os.Getenv("TURSO_AUTH_TOKEN")
 
-	tursoUrl := fmt.Sprintf(url+"?auth_token=%s", authToken)
+	tursoURL := url
+	if authToken != "" {
+		tursoURL = fmt.Sprintf("%s?auth_token=%s", url, authToken)
+	}
 
-	db, err := sqlx.Connect("libsql", tursoUrl)
-
+	db, err := sqlx.Connect("libsql", tursoURL)
 	if err != nil {
 		return nil, err
 	}
 
-	err = initTables(db)
+	db.SetMaxOpenConns(10)
+	db.SetMaxIdleConns(5)
+	db.SetConnMaxLifetime(30 * time.Minute)
 
-	if err != nil {
+	if err := initTables(db); err != nil {
+		_ = db.Close()
 		return nil, err
 	}
 
@@ -80,54 +91,52 @@ func NewConnection() (*sqlx.DB, error) {
 }
 
 func initUser(db *sqlx.DB) error {
-	log.Default().Println("Initializing admin user...")
 	name := os.Getenv("ADMIN_NAME")
 	username := os.Getenv("ADMIN_USERNAME")
+	rawPassword := os.Getenv("ADMIN_PASSWORD")
+
+	if username == "" || rawPassword == "" {
+		log.Println("WARNING: ADMIN_USERNAME or ADMIN_PASSWORD is empty; skipping admin user seed")
+		return nil
+	}
+	if name == "" {
+		name = username
+	}
 
 	var userExists bool
-
 	err := db.Get(&userExists, "SELECT EXISTS (SELECT 1 FROM users WHERE username = ?)", username)
-
 	if err != nil {
-		log.Default().Printf("Error checking if user exists: %v", err)
+		log.Printf("Error checking if user exists: %v", err)
 		return err
 	}
 
 	if userExists {
-		log.Default().Println("Admin user already exists")
+		log.Println("Admin user already exists")
 		return nil
 	}
 
-	hashed, err := bcrypt.GenerateFromPassword([]byte(os.Getenv("ADMIN_PASSWORD")), 8)
+	hashed, err := bcrypt.GenerateFromPassword([]byte(rawPassword), adminBcryptCost)
 	if err != nil {
-		log.Default().Printf("Error hashing password: %v", err)
+		log.Printf("Error hashing password: %v", err)
 		return err
 	}
 
-	password := string(hashed)
-
-	_, err = db.Exec("INSERT INTO users (name, username, password, is_admin) VALUES (?, ?, ?, ?)", name, username, password, true)
-
+	_, err = db.Exec("INSERT INTO users (name, username, password, is_admin) VALUES (?, ?, ?, ?)", name, username, string(hashed), true)
 	if err != nil {
-		log.Default().Printf("Error creating admin user: %v", err)
+		log.Printf("Error creating admin user: %v", err)
 		return err
 	}
 	return nil
 }
 
 func initTables(db *sqlx.DB) error {
-	log.Default().Println("Initializing tables...")
+	log.Println("Initializing tables...")
 
 	_, err := db.Exec(createTableStatement)
 	if err != nil {
-		log.Default().Printf("Error creating tables: %v", err)
+		log.Printf("Error creating tables: %v", err)
 		return err
 	}
 
-	err = initUser(db)
-	if err != nil {
-		return err
-	}
-
-	return nil
+	return initUser(db)
 }
