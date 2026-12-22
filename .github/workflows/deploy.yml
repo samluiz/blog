@@ -4,36 +4,84 @@ on:
   push:
     branches:
       - main
-
+  pull_request:
+    branches:
+      - main
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache: true
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Build
+        run: go build ./...
+
   build_and_push:
-    environment: 
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment:
       name: production
     runs-on: ubuntu-latest
     steps:
       - name: Checkout the repo
         uses: actions/checkout@v4
-      
+
       - name: Login to Dockerhub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      
+
       - name: Build and push Docker image
         run: |
           docker build -t samluiz/blog:latest .
           docker push samluiz/blog:latest
-      
+
       - name: Deploy to VPS
-        uses: appleboy/ssh-action@master
+        uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.ORACLE_SSH_IP }}
           username: ${{ secrets.ORACLE_SSH_USERNAME }}
           key: ${{ secrets.ORACLE_SSH_PRIVATE_KEY }}
           script: |
-            sudo docker stop blog
-            sudo docker rm blog
+            set -euo pipefail
             sudo docker pull samluiz/blog:latest
-            sudo docker run -d -t -i -e ADMIN_NAME -e ADMIN_PASSWORD -e ADMIN_USERNAME -e DATABASE_URL -e DEV_TO_API_KEY -e GITHUB_CLIENT_ID -e GITHUB_REDIRECT_URI -e GITHUB_SECRET_KEY -e PORT -e TURSO_AUTH_TOKEN -p 3000:3000 --name blog samluiz/blog:latest
+            sudo docker stop blog || true
+            sudo docker rm blog || true
+            ENV_FILE_ARGS=()
+            if [ -f /etc/blog.env ]; then
+              ENV_FILE_ARGS=(--env-file /etc/blog.env)
+            fi
+            sudo docker run -d \
+              --name blog \
+              --restart unless-stopped \
+              -p 3000:3000 \
+              "${ENV_FILE_ARGS[@]}" \
+              -e APP_ENV=production \
+              -e ADMIN_NAME \
+              -e ADMIN_PASSWORD \
+              -e ADMIN_USERNAME \
+              -e DATABASE_URL \
+              -e DEV_TO_API_KEY \
+              -e GITHUB_CLIENT_ID \
+              -e GITHUB_REDIRECT_URI \
+              -e GITHUB_SECRET_KEY \
+              -e GITHUB_USERNAME \
+              -e PORT \
+              -e TURSO_AUTH_TOKEN \
+              samluiz/blog:latest
+            sudo docker image prune -f

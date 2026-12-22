@@ -1,0 +1,12 @@
+.git
+.github
+.env*
+tmp
+bin
+node_modules
+*.db
+*.md
+.air.*
+tailwindcss
+tailwindcss.exe
+docker-compose.yaml
