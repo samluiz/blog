@@ -8,3 +8,5 @@ bin
 data.db
 
 tailwindcss
+
+*.fiber.gz
